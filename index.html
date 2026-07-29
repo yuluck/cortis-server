@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CORTIS - REDRED Input</title>
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquare@2.0/nanumsquare.css">
+    <!-- Socket.io 클라이언트 라이브러리 로드 -->
+    <script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body, html {
+            background-color: #000000; color: #ffffff;
+            font-family: 'NanumSquare', sans-serif;
+            width: 100%; height: 100%; overflow-x: hidden;
+        }
+        .container { display: flex; flex-direction: column; justify-content: space-between; min-height: 100vh; padding: 30px 20px; }
+        .section { display: flex; flex-direction: column; margin-bottom: 20px; }
+        .header-row { display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 1.1rem; font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; }
+        .input-line {
+            width: 100%; background: transparent; border: none; border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+            color: #ffffff; font-size: 1.2rem; font-weight: 800; padding: 10px 0; margin-bottom: 20px;
+            outline: none; font-family: inherit; transition: border-bottom 0.3s ease; border-radius: 0; 
+        }
+        .input-line:focus { border-bottom: 1px solid rgba(255, 255, 255, 1); }
+        .input-line::placeholder { color: rgba(255, 255, 255, 0.3); font-weight: 800; }
+        .btn {
+            width: 100%; height: 25vh; min-height: 160px; border: none; font-size: 1.4rem; font-weight: 800;
+            font-family: inherit; cursor: pointer; display: flex; justify-content: center; align-items: center;
+            letter-spacing: 0.05em; touch-action: manipulation;
+        }
+        .btn:active { opacity: 0.8; transform: scale(0.98); transition: all 0.1s; }
+        .btn-red { background-color: rgb(255, 0, 0); color: #ffffff; }
+        .btn-green { background-color: rgb(73, 252, 141); color: #000000; }
+        .arrow { font-weight: 800; margin-left: 5px; }
+        .footer { font-size: 0.85rem; font-weight: 800; line-height: 1.3; color: #ffffff; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="section">
+            <div class="header-row">
+                <div class="kr-title">당신의<br>REDRED를<br>입력해주세요</div>
+                <div class="en-title">PLEASE<br>TYPE YOUR<br>REDRED</div>
+            </div>
+            <input type="text" id="input-red" class="input-line" placeholder="자유롭게 입력하세요" autocomplete="off">
+            <button id="btn-red" class="btn btn-red">REDRED <span class="arrow">→</span></button>
+        </div>
+
+        <div class="section">
+            <div class="header-row">
+                <div class="kr-title">당신의<br>GREENGREEN을<br>입력해주세요</div>
+                <div class="en-title">PLEASE<br>TYPE YOUR<br>GREENGREEN</div>
+            </div>
+            <input type="text" id="input-green" class="input-line" placeholder="자유롭게 입력하세요" autocomplete="off">
+            <button id="btn-green" class="btn btn-green">GREENGREEN <span class="arrow">→</span></button>
+        </div>
+
+        <div class="footer">
+            Designed by<br>Yuluck
+        </div>
+    </div>
+
+    <script>
+        // Render 서버 주소 연결
+        const socket = io('https://cortis-server.onrender.com');
+
+        function sendData(colorType) {
+            const inputEl = document.getElementById(`input-${colorType}`);
+            const text = inputEl.value.trim();
+
+            if (text === '') {
+                alert('문구를 먼저 입력해주세요.');
+                inputEl.focus();
+                return;
+            }
+
+            // 서버로 데이터 발송
+            socket.emit('send_block', { text: text, colorType: colorType });
+            
+            // 전송 후 입력창 비우기
+            inputEl.value = '';
+        }
+
+        document.getElementById('btn-red').addEventListener('click', () => sendData('red'));
+        document.getElementById('btn-green').addEventListener('click', () => sendData('green'));
+        document.getElementById('input-red').addEventListener('keypress', (e) => { if (e.key === 'Enter') sendData('red'); });
+        document.getElementById('input-green').addEventListener('keypress', (e) => { if (e.key === 'Enter') sendData('green'); });
+    </script>
+</body>
+</html>
